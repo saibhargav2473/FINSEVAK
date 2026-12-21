@@ -1,3 +1,4 @@
+import apiOrigin from '../apiOrigin';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import axios from 'axios';
 import './Learning.css';
@@ -19,7 +20,7 @@ const LS_ROADMAP = 'finsevak_guest_roadmap_done';
 const LS_BOARD = 'finsevak_leaderboard';
 const QUIZ_LEN = 10;
 
-const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:3000';
+const API_BASE = apiOrigin;
 
 function progressErrorMessage(error) {
   if (error?.response?.status === 401) {

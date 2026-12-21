@@ -1,3 +1,4 @@
+import apiOrigin from '../apiOrigin';
 import React, { useMemo, useState } from 'react';
 import { Routes, Route, Link, useNavigate } from 'react-router-dom';
 import './Calculators.css';
@@ -309,7 +310,7 @@ function CurrencyConverter() {
     if (!amount.trim() || !Number.isFinite(numeric) || numeric <= 0) { setError('Enter an amount greater than zero.'); setResult(null); return; }
     setLoading(true); setError('');
     try {
-      const apiBase = process.env.REACT_APP_API_URL || 'http://localhost:3000';
+      const apiBase = apiOrigin;
       const response = await fetch(`${apiBase}/api/exchange-rates?base=${from}&quote=${to}`);
       const data = await response.json();
       if (!response.ok) throw new Error('Exchange rate unavailable');

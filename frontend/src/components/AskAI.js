@@ -1,3 +1,4 @@
+import apiOrigin from '../apiOrigin';
 import { useMemo, useState } from 'react';
 import axios from 'axios';
 import './AskAI.css';
@@ -52,7 +53,7 @@ function AskAI() {
     }
     setLoading(true);
     try {
-      const apiBase = process.env.REACT_APP_API_URL || 'http://localhost:3000';
+      const apiBase = apiOrigin;
       const res = await axios.post(`${apiBase}/api/ask`, { income, expenses, goal, currentSavings, monthlyDebt, goalTimeline, occupation, customQuestion });
       setResponse(res.data.answer);
     } catch (err) {

@@ -1,3 +1,4 @@
+import apiOrigin from '../apiOrigin';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
@@ -28,18 +29,18 @@ function Authorization() {
     try {
       setError('');
       if (mode === 'register') {
-        await axios.post('http://localhost:3000/api/auth/register', {
+        await axios.post(apiOrigin + '/api/auth/register', {
           name: fullName,
           email,
           password
         });
         // auto-login after register
-        const loginRes = await axios.post('http://localhost:3000/api/auth/login', { email, password });
+        const loginRes = await axios.post(apiOrigin + '/api/auth/login', { email, password });
         localStorage.setItem('finsevak_token', loginRes.data.token);
         localStorage.removeItem('finsevak_guest');
         navigate('/home');
       } else {
-        const res = await axios.post('http://localhost:3000/api/auth/login', { email, password });
+        const res = await axios.post(apiOrigin + '/api/auth/login', { email, password });
         localStorage.setItem('finsevak_token', res.data.token);
         localStorage.removeItem('finsevak_guest');
         navigate('/home');
