@@ -1,5 +1,7 @@
 # FinSevak
 
+**[Open FinSevak on Render](https://finsevak.onrender.com)**
+
 FinSevak is a personal finance companion for budgeting, learning and exploring financial schemes. The project contains a React frontend and an Express, MongoDB and Gemini powered backend.
 
 ## Features
