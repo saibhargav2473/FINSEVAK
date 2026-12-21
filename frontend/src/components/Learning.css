@@ -807,3 +807,191 @@ body {
     font-size: 0.9rem;
   }
 }
+
+/* Learning roadmap controls and lesson interaction */
+.learning-error {
+  margin: 0 0 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid #fecaca;
+  border-radius: var(--border-radius);
+  background: #fff1f2;
+  color: #991b1b;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.roadmap-progress-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 260px);
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid #dbeafe;
+  border-radius: var(--border-radius-lg);
+  background: linear-gradient(120deg, #eff6ff, #f0fdfa);
+}
+
+.roadmap-progress-copy {
+  display: grid;
+  gap: 0.2rem;
+  color: var(--text-primary);
+}
+
+.roadmap-progress-copy span {
+  color: var(--text-light);
+  font-size: 0.88rem;
+}
+
+.roadmap-progress-track {
+  height: 0.7rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #dbeafe;
+}
+
+.roadmap-progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #0284c7, #14b8a6);
+  transition: width 250ms ease;
+}
+
+.roadmap-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.85rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.roadmap-search-label {
+  display: grid;
+  flex: 1 1 260px;
+  gap: 0.35rem;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.roadmap-search-label input {
+  min-height: 2.75rem;
+  width: 100%;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.roadmap-search-label input:focus-visible,
+.roadmap-filters button:focus-visible,
+.video-lesson summary:focus-visible {
+  outline: 3px solid rgba(2, 132, 199, 0.35);
+  outline-offset: 2px;
+}
+
+.roadmap-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.roadmap-filters button {
+  min-height: 2.65rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.roadmap-filters button.active {
+  border-color: #0284c7;
+  background: #e0f2fe;
+  color: #075985;
+}
+
+.roadmap-empty {
+  padding: 1rem;
+  border-radius: var(--border-radius);
+  background: #f8fafc;
+  color: var(--text-light);
+}
+
+.video-lesson {
+  overflow: hidden;
+  border: 1px solid #dbeafe;
+  border-radius: var(--border-radius);
+  background: #f8fafc;
+}
+
+.video-lesson summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.8rem 1rem;
+  color: #075985;
+  font-weight: 700;
+  cursor: pointer;
+  list-style-position: inside;
+}
+
+.video-lesson summary span {
+  color: var(--text-light);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-align: right;
+}
+
+.video-lesson[open] summary {
+  border-bottom: 1px solid #dbeafe;
+}
+
+.video-lesson .video-wrap {
+  border-radius: 0 0 var(--border-radius) var(--border-radius);
+}
+
+/* Keep quiz text consistent even when browser defaults or global styles affect buttons. */
+.quiz-inner,
+.quiz-inner * {
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  font-synthesis: none;
+}
+
+.quiz-inner button {
+  font-family: inherit;
+}
+
+.question {
+  font-size: clamp(1.15rem, 2.6vw, 1.5rem);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.option-btn {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .roadmap-progress-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .roadmap-controls {
+    align-items: stretch;
+  }
+
+  .roadmap-filters button {
+    flex: 1;
+  }
+}

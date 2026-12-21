@@ -11,6 +11,11 @@
 # production
 /build
 
+# Environment files (never commit local configuration)
+.env
+.env.*
+!.env.example
+
 # misc
 .DS_Store
 .env.local

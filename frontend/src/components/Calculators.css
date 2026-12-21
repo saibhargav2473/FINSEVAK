@@ -77,7 +77,7 @@
     0 0 0 1px rgba(255, 255, 255, 0.4);
 }
 
-/* Card header with emoji */
+/* Card header icon */
 .card-head {
   display: flex;
   align-items: center;
@@ -91,8 +91,9 @@
   color: #1f2937;
 }
 
-.emoji {
-  font-size: 2.5rem;
+.card-head > svg {
+  width: 2.5rem;
+  height: 2.5rem;
   opacity: 0.8;
 }
 
@@ -374,8 +375,9 @@
     font-size: 1.25rem;
   }
   
-  .emoji {
-    font-size: 2rem;
+  .card-head > svg {
+    width: 2rem;
+    height: 2rem;
   }
   
   .calc-card {
@@ -436,7 +438,7 @@
 }
 
 /* Enhanced hover effects */
-.overview-card:hover .emoji {
+.overview-card:hover .card-head > svg {
   transform: scale(1.1);
   transition: transform 0.3s ease;
 }
@@ -447,6 +449,22 @@
     0 0 0 1px rgba(255, 255, 255, 0.4);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
+
+.currency-card .currency-intro { text-align:center; color:#6b7280; margin:-16px 0 24px; }
+.currency-card .grid { grid-template-columns:1fr 1fr; align-items:end; }
+.currency-card .grid label { display:flex; flex-direction:column; gap:8px; }
+.currency-card .grid input { width:100%; padding:14px 16px; border:1px solid #d1d5db; border-radius:10px; color:#1f2937; background:#f8fafc; font-size:1rem; }
+.currency-card .grid input[aria-label] { padding:8px 10px; font-size:.85rem; }
+.currency-card .currency-swap { justify-self:center; align-self:center; border:1px solid #cbd5e1; color:#334155; background:#fff; border-radius:50%; width:42px; height:42px; font-size:1.4rem; cursor:pointer; }
+.currency-card .currency-actions { display:flex; gap:10px; margin:0 0 20px; }
+.currency-primary,.currency-reset { border:1px solid #315b9d; border-radius:9px; padding:11px 18px; background:#315b9d; color:#fff; font-weight:650; cursor:pointer; }
+.currency-primary:disabled { opacity:.65; cursor:wait; }
+.currency-reset { background:#fff; color:#315b9d; }
+.currency-error { color:#a12622; background:#fff1f0; border-radius:8px; padding:10px 12px; }
+.currency-disclaimer,.currency-note,.currency-warning { color:#6b7280; font-size:.8rem; line-height:1.5; margin:16px 0 0; }
+.currency-warning { color:#8a4b08; background:#fff8e8; padding:10px; border-radius:8px; }
+.currency-result strong { background:none; -webkit-text-fill-color:#1f2937; }
+@media(max-width:560px) { .currency-card .grid { grid-template-columns:1fr; } .currency-card .currency-swap { transform:rotate(90deg); } }
 
 /* Gradient text animations */
 @keyframes gradientShift {

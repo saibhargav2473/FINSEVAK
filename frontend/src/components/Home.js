@@ -1,26 +1,20 @@
 import './Home.css'
 import { useNavigate } from "react-router-dom";
+import Icon from './Icon';
 
 function Home() {
   const navigate = useNavigate();
-  const handleNavClick = (section) => {
-    const element = document.getElementById(section);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
   return (
     <div className="home-container">
       {/* Hero Section */}
       <main className="home-hero main-content">
         <section className="home-wrap">
-          <div className="home-badge">FinSevak</div>
-          <h1>Smart financial guidance, simplified.</h1>
-          <p className="home-sub">FinSevak is your AI-powered assistant to plan budgets, learn finance, and make better money decisions.</p>
+          <div className="home-badge">Personal finance, made practical</div>
+          <h1>Make a clearer plan for your money.</h1>
+          <p className="home-sub">Plan a budget, estimate savings goals, and find useful financial guidance in one place.</p>
           <div className="home-cta">
-            <button className="home-btn primary" onClick={() => navigate("/ask")}>Ask AI</button>
-            <button className="home-btn ghost" onClick={() =>navigate("/learning")}>Start Learning</button>
+            <button className="home-btn primary" onClick={() => navigate("/calculators")}>Explore calculators</button>
+            <button className="home-btn ghost" onClick={() =>navigate("/ask")}>Talk to the advisor</button>
           </div>
         </section>
       </main>
@@ -35,19 +29,19 @@ function Home() {
           </p>
           <div className="features">
             <div className="feature">
-              <div className="icon">🤖</div>
+              <div className="icon"><Icon name="robot" size={48} /></div>
               <h3>AI Advisor</h3>
               <p>Personalized insights for budgeting, saving, and goal planning.</p>
             </div>
             <div className="feature">
-              <div className="icon">📘</div>
+              <div className="icon"><Icon name="book" size={48} /></div>
               <h3>Learn by Doing</h3>
               <p>MCQ quizzes to strengthen your financial basics.</p>
             </div>
             <div className="feature">
-              <div className="icon">🔒</div>
-              <h3>Privacy First</h3>
-              <p>No backend changes, no data stored—your inputs stay on your device.</p>
+              <div className="icon"><Icon name="lock" size={48} /></div>
+              <h3>Practical Tools</h3>
+              <p>Understand your options with straightforward explanations and hands-on tools.</p>
             </div>
           </div>
         </div>
@@ -62,14 +56,14 @@ function Home() {
               <div className="step-number">1</div>
               <div className="step-content">
                 <h3>Ask Questions</h3>
-                <p>Simply type your financial questions or describe your situation. Our AI understands context and provides tailored advice.</p>
+                <p>Share your income, regular costs and goals to get general budgeting guidance.</p>
               </div>
             </div>
             <div className="step">
               <div className="step-number">2</div>
               <div className="step-content">
                 <h3>Get Insights</h3>
-                <p>Receive personalized recommendations for budgeting, saving strategies, investment options, and financial planning.</p>
+                <p>Review a clear monthly snapshot and suggestions based on the details you provide.</p>
               </div>
             </div>
             <div className="step">
@@ -83,7 +77,7 @@ function Home() {
               <div className="step-number">4</div>
               <div className="step-content">
                 <h3>Take Action</h3>
-                <p>Apply the insights to your real financial situation and track your progress toward your goals.</p>
+                <p>Use calculators to estimate payments, savings and investment growth before making a plan.</p>
               </div>
             </div>
           </div>
@@ -123,19 +117,11 @@ function Home() {
               </div>
             </div>
             <div className="about-visual">
-              <div className="stats">
-                <div className="stat">
-                  <h3>10,000+</h3>
-                  <p>Questions Answered</p>
-                </div>
-                <div className="stat">
-                  <h3>95%</h3>
-                  <p>User Satisfaction</p>
-                </div>
-                <div className="stat">
-                  <h3>24/7</h3>
-                  <p>Available Support</p>
-                </div>
+              <div className="home-tools-panel">
+                <h3>Useful tools for everyday decisions</h3>
+                <button onClick={() => navigate('/calculators')}>Budget and savings calculators <span>→</span></button>
+                <button onClick={() => navigate('/schemes')}>Government scheme directory <span>→</span></button>
+                <button onClick={() => navigate('/learning')}>Learn personal finance basics <span>→</span></button>
               </div>
             </div>
           </div>
@@ -148,7 +134,7 @@ function Home() {
           <h2>Important Disclaimer</h2>
           <div className="disclaimer-content">
             <div className="disclaimer-card">
-              <h3>⚠️ Not Professional Financial Advice</h3>
+              <h3><Icon name="warning" size={20} /> Not Professional Financial Advice</h3>
               <p>
                 FinSevak provides educational information and general guidance only. The content and recommendations 
                 are not intended as professional financial, investment, tax, or legal advice. Always consult with 
@@ -156,15 +142,14 @@ function Home() {
               </p>
             </div>
             <div className="disclaimer-card">
-              <h3>🔬 AI-Generated Content</h3>
+              <h3><Icon name="lightbulb" size={20} /> General Guidance</h3>
               <p>
-                Our responses are generated by artificial intelligence and may not always be accurate or complete. 
-                While we strive for quality, please verify important information from authoritative sources before 
-                taking action.
+                Advisor responses are generated from the information you provide and may not always be accurate or complete.
+                Verify important details with authoritative sources before acting.
               </p>
             </div>
             <div className="disclaimer-card">
-              <h3>📊 Personal Responsibility</h3>
+              <h3><Icon name="chart" size={20} /> Personal Responsibility</h3>
               <p>
                 You are responsible for your own financial decisions. FinSevak cannot guarantee specific outcomes 
                 or be held liable for any losses that may result from using our platform or following our suggestions.

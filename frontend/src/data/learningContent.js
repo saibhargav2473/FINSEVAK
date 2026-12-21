@@ -316,6 +316,34 @@ export const ROADMAP_STEPS = [
     summary: 'Basics of income tax, deductions, and planning ahead.',
     videoId: 'MQpbxF_RngI',
     durationHint: '~15 min'
+  },
+  {
+    id: 'emergency-fund',
+    title: 'Build an emergency fund',
+    summary: 'Choose a practical savings target and prepare for unexpected expenses.',
+    videoId: '5q_7Qtv_QaA',
+    source: 'Zerodha Varsity'
+  },
+  {
+    id: 'borrowing',
+    title: 'Borrow safely',
+    summary: 'Understand formal borrowing and responsible loan repayment.',
+    videoId: 'RMiTaO_Z7b0',
+    source: 'Reserve Bank of India'
+  },
+  {
+    id: 'responsible-borrowing',
+    title: 'Responsible borrowing',
+    summary: 'Assess repayment ability and avoid borrowing more than you can manage.',
+    videoId: 'UqBGxIFKSDE',
+    source: 'Reserve Bank of India'
+  },
+  {
+    id: 'digital-payments',
+    title: 'Digital payments and UPI',
+    summary: 'Learn about digital payment systems and safe everyday use.',
+    videoId: 'BxlJSvwD3OM',
+    source: 'Reserve Bank of India'
   }
 ];
 
@@ -343,9 +371,9 @@ export function nextLevelThreshold(level) {
 }
 
 export const BADGES = [
-  { id: 'first_quiz', name: 'First steps', desc: 'Complete one quiz round', icon: '🌱' },
-  { id: 'points_100', name: 'Scholar', desc: 'Earn 100 learning points', icon: '📚' },
-  { id: 'points_500', name: 'Expert learner', desc: 'Earn 500 learning points', icon: '🎓' },
-  { id: 'hard_streak', name: 'Hard mode', desc: 'Answer 3 hard questions correctly in one round', icon: '🔥' },
-  { id: 'roadmap_done', name: 'Path explorer', desc: 'Mark all roadmap modules as done', icon: '🗺️' }
+  { id: 'first_quiz', name: 'First steps', desc: 'Complete one quiz round', icon: 'seedling' },
+  { id: 'points_100', name: 'Scholar', desc: 'Earn 100 learning points', icon: 'book' },
+  { id: 'points_500', name: 'Expert learner', desc: 'Earn 500 learning points', icon: 'graduation' },
+  { id: 'hard_streak', name: 'Hard mode', desc: 'Answer 3 hard questions correctly in one round', icon: 'flame' },
+  { id: 'roadmap_done', name: 'Path explorer', desc: 'Mark all roadmap modules as done', icon: 'map' }
 ];

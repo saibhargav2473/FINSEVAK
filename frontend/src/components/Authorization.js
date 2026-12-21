@@ -36,10 +36,12 @@ function Authorization() {
         // auto-login after register
         const loginRes = await axios.post('http://localhost:3000/api/auth/login', { email, password });
         localStorage.setItem('finsevak_token', loginRes.data.token);
+        localStorage.removeItem('finsevak_guest');
         navigate('/home');
       } else {
         const res = await axios.post('http://localhost:3000/api/auth/login', { email, password });
         localStorage.setItem('finsevak_token', res.data.token);
+        localStorage.removeItem('finsevak_guest');
         navigate('/home');
       }
     } catch (err) {
@@ -48,12 +50,19 @@ function Authorization() {
     }
   };
 
+  const handleGuestAccess = () => {
+    localStorage.removeItem('finsevak_guest_learning_points');
+    localStorage.removeItem('finsevak_guest_roadmap_done');
+    localStorage.removeItem('finsevak_learning_badges:guest');
+    localStorage.setItem('finsevak_guest', 'true');
+    navigate('/home');
+  };
+
   return (
     <div className="auth-hero">
       <div className="auth-card">
         <div className="auth-logo">
-          <span role="img" aria-label="logo">💰</span>
-          <span>FinSevak</span>
+          <img src="/finsevak-logo.png" alt="FinSevak — Your Personal Finance Companion" />
         </div>
         <h1>{mode === 'register' ? 'Create your account' : 'Welcome back'}</h1>
         <p className="auth-sub">{mode === 'register' ? 'Sign up to start your journey.' : 'Sign in to continue.'}</p>
@@ -81,6 +90,9 @@ function Authorization() {
           {error && <div className="auth-error">{error}</div>}
           <button type="submit" className="auth-btn">{mode === 'register' ? 'Create Account' : 'Sign In'}</button>
         </form>
+        {mode === 'login' && (
+          <button type="button" className="guest-btn" onClick={handleGuestAccess}>Continue as Guest</button>
+        )}
         <div className="auth-footer">
           {mode === 'register' ? (
             <span>Already have an account? <button className="link-btn" type="button" onClick={() => setMode('login')}>Sign in</button></span>

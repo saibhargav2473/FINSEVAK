@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import './Navbar.css';
 
 function Navbar() {
@@ -15,13 +15,13 @@ function Navbar() {
   return (
     <nav className="navbar">
       <div className="nav-left">
-        <Link to="/home" className="logo">
-          <span role="img" aria-label="logo">💰</span> FinSevak
+        <Link to="/home" className="logo" aria-label="FinSevak home">
+          <img src="/finsevak-logo.png" alt="FinSevak — Your Personal Finance Companion" />
         </Link>
-        <Link to="/ask" className="nav-link">Ask AI</Link>
-        <Link to="/learning" className="nav-link">Learning</Link>
-        <Link to="/calculators" className="nav-link">Calculators</Link>
-        <Link to="/charts" className="nav-link">Charts</Link>
+        <NavLink to="/ask" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>Ask AI</NavLink>
+        <NavLink to="/learning" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>Learning</NavLink>
+        <NavLink to="/calculators" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`} end>Calculators</NavLink>
+        <NavLink to="/schemes" className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>Government Schemes</NavLink>
       </div>
       <div className="nav-right">
         <button className="cta-btn" onClick={() => navigate('/ask')}>Get Advice</button>

@@ -14,6 +14,7 @@ mongoose.connect(process.env.MONGO_URI, )
 app.use('/api/ask', require('./routes/askAI'));
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/learning', require('./routes/learningAI'));
+app.use('/api/exchange-rates', require('./routes/exchangeRates'));
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));

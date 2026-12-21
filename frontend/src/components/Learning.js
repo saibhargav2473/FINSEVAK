@@ -1,6 +1,7 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import axios from 'axios';
 import './Learning.css';
+import Icon from './Icon';
 import {
   QUESTIONS,
   ROADMAP_STEPS,
@@ -12,13 +13,26 @@ import {
   nextLevelThreshold
 } from '../data/learningContent';
 
-const LS_POINTS = 'finsevak_learning_points';
+const LS_GUEST_POINTS = 'finsevak_guest_learning_points';
 const LS_BADGES = 'finsevak_learning_badges';
-const LS_ROADMAP = 'finsevak_roadmap_done';
+const LS_ROADMAP = 'finsevak_guest_roadmap_done';
 const LS_BOARD = 'finsevak_leaderboard';
 const QUIZ_LEN = 10;
 
-const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:3000';
+
+function progressErrorMessage(error) {
+  if (error?.response?.status === 401) {
+    return 'Your sign-in has expired. Please sign in again to save your learning progress.';
+  }
+  if (!error?.response) {
+    return 'We could not connect right now. Your lessons are still available; please try syncing your progress again later.';
+  }
+  if (error.response.status >= 500) {
+    return 'We could not load your learning progress right now. Please try again shortly.';
+  }
+  return 'We could not update your learning progress. Please try again.';
+}
 
 function initialMediumQuestion() {
   const u = new Set();
@@ -47,20 +61,33 @@ function displayNameFromToken() {
 }
 
 function loadPoints() {
-  const n = parseInt(localStorage.getItem(LS_POINTS) || '0', 10);
+  if (localStorage.getItem('finsevak_guest') !== 'true') return 0;
+  const n = parseInt(localStorage.getItem(LS_GUEST_POINTS) || '0', 10);
   return Number.isFinite(n) ? n : 0;
 }
 
 function loadBadges() {
   try {
-    const j = JSON.parse(localStorage.getItem(LS_BADGES) || '[]');
+    const j = JSON.parse(localStorage.getItem(`${LS_BADGES}:${learningScope()}`) || '[]');
     return Array.isArray(j) ? j : [];
   } catch {
     return [];
   }
 }
 
+function learningScope() {
+  if (localStorage.getItem('finsevak_guest') === 'true') return 'guest';
+  try {
+    const token = localStorage.getItem('finsevak_token') || '';
+    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    return payload.sub || payload.email || 'signed-in';
+  } catch {
+    return 'signed-in';
+  }
+}
+
 function loadRoadmapDone() {
+  if (localStorage.getItem('finsevak_guest') !== 'true') return {};
   try {
     const j = JSON.parse(localStorage.getItem(LS_ROADMAP) || '{}');
     return typeof j === 'object' && j !== null ? j : {};
@@ -106,24 +133,54 @@ function evaluateBadges({
   if (totalPoints >= 500) earned.add('points_500');
   if (hardStreakInRound >= 3) earned.add('hard_streak');
   if (roadmapDoneCount >= roadmapTotal) earned.add('roadmap_done');
-  localStorage.setItem(LS_BADGES, JSON.stringify([...earned]));
+  localStorage.setItem(`${LS_BADGES}:${learningScope()}`, JSON.stringify([...earned]));
 }
 
-function RoadmapSection() {
-  const [done, setDone] = useState(() => loadRoadmapDone());
+function RoadmapSection({ done, setDone, onProgressError, points }) {
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState('all');
+  const completedCount = ROADMAP_STEPS.filter((step) => done[step.id]).length;
+  const visibleSteps = ROADMAP_STEPS.filter((step) => {
+    const matchesSearch = `${step.title} ${step.summary}`.toLowerCase().includes(search.toLowerCase());
+    const matchesFilter = filter === 'all' || (filter === 'done' ? done[step.id] : !done[step.id]);
+    return matchesSearch && matchesFilter;
+  });
 
-  const toggle = (id) => {
-    const next = { ...done, [id]: !done[id] };
-    setDone(next);
-    localStorage.setItem(LS_ROADMAP, JSON.stringify(next));
-    const count = ROADMAP_STEPS.filter((s) => next[s.id]).length;
+  const updateRoadmapBadge = (next) => {
+    const count = ROADMAP_STEPS.filter((step) => next[step.id]).length;
     evaluateBadges({
-      totalPoints: loadPoints(),
+      totalPoints: points,
       roadmapDoneCount: count,
       roadmapTotal: ROADMAP_STEPS.length,
       hardStreakInRound: 0,
       completedAnyQuiz: loadBadges().includes('first_quiz')
     });
+  };
+
+  const toggle = async (id) => {
+    const nextDone = !done[id];
+    if (localStorage.getItem('finsevak_guest') === 'true') {
+      const next = { ...done, [id]: nextDone };
+      setDone(next);
+      localStorage.setItem(LS_ROADMAP, JSON.stringify(next));
+      updateRoadmapBadge(next);
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem('finsevak_token');
+      const res = await axios.post(
+        `${API_BASE}/api/learning/roadmap/toggle`,
+        { stepId: id, done: nextDone },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      const updated = Object.fromEntries((res.data.roadmapDone || []).map((stepId) => [stepId, true]));
+      setDone(updated);
+      updateRoadmapBadge(updated);
+      onProgressError?.('');
+    } catch (error) {
+      onProgressError?.(progressErrorMessage(error));
+    }
   };
 
   return (
@@ -133,8 +190,49 @@ function RoadmapSection() {
         Follow these topics in order—or jump to what you need. Mark a module done when you have finished the
         video.
       </p>
+      <div className="roadmap-progress-panel">
+        <div className="roadmap-progress-copy">
+          <strong>{completedCount} of {ROADMAP_STEPS.length} lessons complete</strong>
+          <span>Open a video, learn at your pace, and mark lessons complete.</span>
+        </div>
+        <div
+          className="roadmap-progress-track"
+          role="progressbar"
+          aria-label="Course completion"
+          aria-valuemin="0"
+          aria-valuemax={ROADMAP_STEPS.length}
+          aria-valuenow={completedCount}
+        >
+          <span style={{ width: `${(completedCount / ROADMAP_STEPS.length) * 100}%` }} />
+        </div>
+      </div>
+      <div className="roadmap-controls">
+        <label className="roadmap-search-label">
+          <span>Find a lesson</span>
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Try saving, borrowing, or digital payments"
+          />
+        </label>
+        <div className="roadmap-filters" aria-label="Filter lessons">
+          {[['all', 'All lessons'], ['todo', 'To do'], ['done', 'Completed']].map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              className={filter === value ? 'active' : ''}
+              aria-pressed={filter === value}
+              onClick={() => setFilter(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      {visibleSteps.length === 0 && <p className="roadmap-empty">No lessons match that search and filter.</p>}
       <ol className="roadmap-list">
-        {ROADMAP_STEPS.map((step, idx) => (
+        {visibleSteps.map((step, idx) => (
           <li key={step.id} className="roadmap-item">
             <div className="roadmap-index">{idx + 1}</div>
             <div className="roadmap-body">
@@ -150,15 +248,18 @@ function RoadmapSection() {
                 </label>
               </div>
               <p className="roadmap-summary">{step.summary}</p>
-              <div className="video-wrap">
-                <iframe
-                  title={step.title}
-                  src={`https://www.youtube-nocookie.com/embed/${step.videoId}`}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
-              </div>
-              <span className="video-meta">{step.durationHint}</span>
+              <details className="video-lesson">
+                <summary>Watch lesson video <span>{step.source || step.durationHint}</span></summary>
+                <div className="video-wrap">
+                  <iframe
+                    title={step.title}
+                    src={`https://www.youtube-nocookie.com/embed/${step.videoId}`}
+                    loading="lazy"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                </div>
+              </details>
             </div>
           </li>
         ))}
@@ -167,7 +268,7 @@ function RoadmapSection() {
   );
 }
 
-function AdaptiveQuiz({ onPointsChange }) {
+function AdaptiveQuiz({ onPointsChange, onPointsError, points }) {
   const init = useMemo(() => initialMediumQuestion(), []);
   const [round, setRound] = useState(0);
   const [diffIndex, setDiffIndex] = useState(1);
@@ -226,16 +327,32 @@ function AdaptiveQuiz({ onPointsChange }) {
     }
   };
 
-  const handleCheckAnswer = () => {
+  const handleCheckAnswer = async () => {
     if (selectedOption === null || !currentQuestion) return;
     const correct = selectedOption === currentQuestion.answerIndex;
     if (correct) {
       const pts = pointsForDifficulty(currentQuestion.difficulty);
       setRoundScore((s) => s + 1);
-      setSessionPointsEarned((p) => p + pts);
-      const prev = loadPoints();
-      localStorage.setItem(LS_POINTS, String(prev + pts));
-      onPointsChange?.();
+      if (localStorage.getItem('finsevak_guest') === 'true') {
+        const nextPoints = loadPoints() + pts;
+        localStorage.setItem(LS_GUEST_POINTS, String(nextPoints));
+        setSessionPointsEarned((earned) => earned + pts);
+        onPointsChange?.(nextPoints);
+      } else {
+        try {
+          const token = localStorage.getItem('finsevak_token');
+          const res = await axios.post(
+            `${API_BASE}/api/learning/points/award`,
+            { difficulty: currentQuestion.difficulty },
+            { headers: { Authorization: `Bearer ${token}` } }
+          );
+          setSessionPointsEarned((earned) => earned + pts);
+          onPointsChange?.(res.data.points);
+          onPointsError?.('');
+        } catch (error) {
+          onPointsError?.(progressErrorMessage(error));
+        }
+      }
 
       setStreak((s) => {
         const ns = s + 1;
@@ -268,7 +385,7 @@ function AdaptiveQuiz({ onPointsChange }) {
     setAiLoading(false);
 
     if (round >= QUIZ_LEN - 1) {
-      const totalPts = loadPoints();
+      const totalPts = points;
       const roadmapDone = ROADMAP_STEPS.filter((s) => loadRoadmapDone()[s.id]).length;
       evaluateBadges({
         totalPoints: totalPts,
@@ -434,7 +551,7 @@ function ProgressSection({ points, level }) {
           const on = badges.includes(b.id);
           return (
             <div key={b.id} className={`badge-card ${on ? 'earned' : 'locked'}`}>
-              <span className="badge-icon">{b.icon}</span>
+              <span className="badge-icon"><Icon name={b.icon} size={32} /></span>
               <div className="badge-name">{b.name}</div>
               <div className="badge-desc">{b.desc}</div>
             </div>
@@ -474,12 +591,35 @@ function ProgressSection({ points, level }) {
 export default function Learning() {
   const [tab, setTab] = useState('roadmap');
   const [points, setPoints] = useState(loadPoints);
+  const [roadmapDone, setRoadmapDone] = useState(loadRoadmapDone);
+  const [pointsError, setPointsError] = useState('');
 
   const level = useMemo(() => levelFromPoints(points), [points]);
 
-  const refreshPoints = useCallback(() => {
-    setPoints(loadPoints());
+  const refreshPoints = useCallback(async (nextPoints) => {
+    if (localStorage.getItem('finsevak_guest') === 'true') {
+      setPoints(typeof nextPoints === 'number' ? nextPoints : loadPoints());
+      setRoadmapDone(loadRoadmapDone());
+      return;
+    }
+
+    const token = localStorage.getItem('finsevak_token');
+    if (!token) return;
+    try {
+      const res = await axios.get(`${API_BASE}/api/learning/progress`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setPoints(res.data.points);
+      setRoadmapDone(Object.fromEntries((res.data.roadmapDone || []).map((stepId) => [stepId, true])));
+      setPointsError('');
+    } catch (error) {
+      setPointsError(progressErrorMessage(error));
+    }
   }, []);
+
+  useEffect(() => {
+    refreshPoints();
+  }, [refreshPoints]);
 
   return (
     <div className="learning-hub">
@@ -497,6 +637,7 @@ export default function Learning() {
           </span>
         </div>
       </header>
+      {pointsError && <p className="learning-error" role="alert">{pointsError}</p>}
 
       <nav className="learning-nav" aria-label="Learning sections">
         <button
@@ -522,14 +663,15 @@ export default function Learning() {
         </button>
       </nav>
 
-      {tab === 'roadmap' && <RoadmapSection />}
+      {tab === 'roadmap' && (
+        <RoadmapSection done={roadmapDone} setDone={setRoadmapDone} onProgressError={setPointsError} points={points} />
+      )}
       {tab === 'quiz' && (
         <div className="learning-quiz-wrap">
           <p className="learning-lead quiz-intro">
-            Difficulty starts at <strong>medium</strong>. Two correct answers in a row raise it; a wrong answer
-            lowers it. Wrong answers trigger an AI explanation when the API is configured.
+            Choose the best answer and check the explanation to strengthen your understanding.
           </p>
-          <AdaptiveQuiz onPointsChange={refreshPoints} />
+          <AdaptiveQuiz onPointsChange={refreshPoints} onPointsError={setPointsError} points={points} />
         </div>
       )}
       {tab === 'progress' && <ProgressSection points={points} level={level} />}

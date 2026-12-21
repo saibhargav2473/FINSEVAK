@@ -7,7 +7,7 @@ import Authorization from './components/Authorization';
 import Home from './components/Home';
 import ProtectedRoute from './components/ProtectedRoute';
 import Calculators from './components/Calculators';
-import Charts from './components/Charts';
+import GovernmentSchemes from './components/GovernmentSchemes';
 
 function App() {
   const location = useLocation();
@@ -22,7 +22,7 @@ function App() {
           <Route path="/ask" element={<ProtectedRoute><AskAI /></ProtectedRoute>} />
           <Route path="/learning" element={<ProtectedRoute><Learning /></ProtectedRoute>} />
           <Route path="/calculators/*" element={<ProtectedRoute><Calculators /></ProtectedRoute>} />
-          <Route path="/charts" element={<ProtectedRoute><Charts /></ProtectedRoute>} />
+          <Route path="/schemes" element={<ProtectedRoute><GovernmentSchemes /></ProtectedRoute>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>
