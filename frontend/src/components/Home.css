@@ -4,8 +4,6 @@
 :root {
   --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   --accent-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  --glass-bg: rgba(255, 255, 255, 0.1);
-  --glass-border: rgba(255, 255, 255, 0.2);
   --text-primary: #1a202c;
   --text-secondary: #64748b;
   --text-light: #94a3b8;
@@ -118,10 +116,8 @@ html {
 }
 
 .home-badge {
-  background: var(--glass-bg);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--glass-border);
+  background: #fff;
+  border: 1px solid var(--border);
   padding: 12px 28px;
   border-radius: 50px;
   display: inline-block;
@@ -244,11 +240,9 @@ html {
 }
 
 .home-btn.ghost {
-  background: var(--glass-bg);
+  background: #fff;
   color: var(--white);
-  border: 2px solid var(--glass-border);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  border: 2px solid var(--border);
 }
 
 .home-btn.ghost:hover {
@@ -665,8 +659,6 @@ html {
   padding: 40px 32px;
   border-radius: var(--border-radius);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
   transition: all var(--transition-medium);
   position: relative;
   overflow: hidden;
@@ -871,4 +863,18 @@ html {
   .home-hero::after {
     animation: none;
   }
+}
+.home-container .home-hero {
+  flex-direction: column;
+  justify-content: center;
+  min-height: auto;
+  padding: clamp(36px, 5vw, 72px) 0 24px;
+  background: #fff;
+}
+
+.home-finance {
+  display: block;
+  width: min(94%, 1100px);
+  height: auto;
+  margin: 24px auto 0;
 }

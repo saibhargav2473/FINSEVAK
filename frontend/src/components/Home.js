@@ -17,6 +17,7 @@ function Home() {
             <button className="home-btn ghost" onClick={() =>navigate("/ask")}>Talk to the advisor</button>
           </div>
         </section>
+        <img className="home-finance" src="/personal-finance.png" width="2022" height="778" alt="" />
       </main>
 
       {/* About Section */}
